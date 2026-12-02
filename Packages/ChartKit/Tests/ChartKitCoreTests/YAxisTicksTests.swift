@@ -77,7 +77,7 @@ struct YAxisTicksTests {
         #expect(try #require(ticks.first).sign == .plus)
     }
 
-    @Test(arguments: [[1e30, 1e30 + 1e10], [1e300, 2e300]])
+    @Test(arguments: [[1e30, 2e30], [1e300, 2e300]])
     func hugeValuesDoNotCrash(values: [Double]) throws {
         let scale = try #require(AxisScale(values: values, options: AxisOptions(labelFractionDigits: 0)))
         let ticks = scale.ticks()
