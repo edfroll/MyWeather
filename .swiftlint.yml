@@ -24,8 +24,9 @@ trailing_comma:
   mandatory_comma: true
 
 identifier_name:
-  # Language codes of the Open-Meteo geocoding API.
-  excluded: [ru, en]
+  # Language codes of the Open-Meteo geocoding API; `id` of identifiable models.
+  # This list replaces SwiftLint's default exclusions, so `id` is listed explicitly.
+  excluded: [ru, en, id]
 
 line_length:
   warning: 120
