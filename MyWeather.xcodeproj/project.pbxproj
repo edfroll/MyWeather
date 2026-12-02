@@ -7,18 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2BBA87A0304C74E100AA5491 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 2BBA879F304C74E100AA5491 /* .gitignore */; };
+		40E18464FABDDA8BCD99B594 /* ChartKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 89892ADF28E1B7C3ABEFF224 /* ChartKitCore */; };
+		53608AF9C6113428E970163A /* WeatherCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5565694C8ED3035D4CE2C25B /* WeatherCore */; };
+		6900A6FB7219CC836E631F94 /* ChartKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F465DDAE574976604AC8121 /* ChartKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		2BBA8781304C3E0D00AA5491 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 2BBA8769304C3E0C00AA5491 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2BBA8770304C3E0C00AA5491;
-			remoteInfo = MyWeather;
-		};
-		2BBA878B304C3E0D00AA5491 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2BBA8769304C3E0C00AA5491 /* Project object */;
 			proxyType = 1;
@@ -30,24 +25,22 @@
 /* Begin PBXFileReference section */
 		2BBA8771304C3E0C00AA5491 /* MyWeather.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyWeather.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2BBA8780304C3E0D00AA5491 /* MyWeatherTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyWeatherTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		2BBA878A304C3E0D00AA5491 /* MyWeatherUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyWeatherUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2BBA879F304C74E100AA5491 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		2BBA8773304C3E0C00AA5491 /* MyWeather */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = MyWeather;
 			sourceTree = "<group>";
 		};
 		2BBA8783304C3E0D00AA5491 /* MyWeatherTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = MyWeatherTests;
-			sourceTree = "<group>";
-		};
-		2BBA878D304C3E0D00AA5491 /* MyWeatherUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MyWeatherUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -57,17 +50,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6900A6FB7219CC836E631F94 /* ChartKit in Frameworks */,
+				40E18464FABDDA8BCD99B594 /* ChartKitCore in Frameworks */,
+				53608AF9C6113428E970163A /* WeatherCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		2BBA877D304C3E0D00AA5491 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2BBA8787304C3E0D00AA5491 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -83,7 +72,6 @@
 				2BBA879F304C74E100AA5491 /* .gitignore */,
 				2BBA8773304C3E0C00AA5491 /* MyWeather */,
 				2BBA8783304C3E0D00AA5491 /* MyWeatherTests */,
-				2BBA878D304C3E0D00AA5491 /* MyWeatherUITests */,
 				2BBA8772304C3E0C00AA5491 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,7 +81,6 @@
 			children = (
 				2BBA8771304C3E0C00AA5491 /* MyWeather.app */,
 				2BBA8780304C3E0D00AA5491 /* MyWeatherTests.xctest */,
-				2BBA878A304C3E0D00AA5491 /* MyWeatherUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,6 +105,9 @@
 			);
 			name = MyWeather;
 			packageProductDependencies = (
+				8F465DDAE574976604AC8121 /* ChartKit */,
+				89892ADF28E1B7C3ABEFF224 /* ChartKitCore */,
+				5565694C8ED3035D4CE2C25B /* WeatherCore */,
 			);
 			productName = MyWeather;
 			productReference = 2BBA8771304C3E0C00AA5491 /* MyWeather.app */;
@@ -140,34 +130,9 @@
 				2BBA8783304C3E0D00AA5491 /* MyWeatherTests */,
 			);
 			name = MyWeatherTests;
-			packageProductDependencies = (
-			);
 			productName = MyWeatherTests;
 			productReference = 2BBA8780304C3E0D00AA5491 /* MyWeatherTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		2BBA8789304C3E0D00AA5491 /* MyWeatherUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2BBA879A304C3E0D00AA5491 /* Build configuration list for PBXNativeTarget "MyWeatherUITests" */;
-			buildPhases = (
-				2BBA8786304C3E0D00AA5491 /* Sources */,
-				2BBA8787304C3E0D00AA5491 /* Frameworks */,
-				2BBA8788304C3E0D00AA5491 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				2BBA878C304C3E0D00AA5491 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				2BBA878D304C3E0D00AA5491 /* MyWeatherUITests */,
-			);
-			name = MyWeatherUITests;
-			packageProductDependencies = (
-			);
-			productName = MyWeatherUITests;
-			productReference = 2BBA878A304C3E0D00AA5491 /* MyWeatherUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -186,10 +151,6 @@
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = 2BBA8770304C3E0C00AA5491;
 					};
-					2BBA8789304C3E0D00AA5491 = {
-						CreatedOnToolsVersion = 26.6;
-						TestTargetID = 2BBA8770304C3E0C00AA5491;
-					};
 				};
 			};
 			buildConfigurationList = 2BBA876C304C3E0C00AA5491 /* Build configuration list for PBXProject "MyWeather" */;
@@ -201,6 +162,10 @@
 			);
 			mainGroup = 2BBA8768304C3E0C00AA5491;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D0A6438B6D8D142B1E15016B /* XCLocalSwiftPackageReference "ChartKit" */,
+				D44DFDDE633AAB35C3DB6F30 /* XCLocalSwiftPackageReference "WeatherCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2BBA8772304C3E0C00AA5491 /* Products */;
 			projectDirPath = "";
@@ -208,7 +173,6 @@
 			targets = (
 				2BBA8770304C3E0C00AA5491 /* MyWeather */,
 				2BBA877F304C3E0D00AA5491 /* MyWeatherTests */,
-				2BBA8789304C3E0D00AA5491 /* MyWeatherUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -218,18 +182,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2BBA87A0304C74E100AA5491 /* .gitignore in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		2BBA877E304C3E0D00AA5491 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2BBA8788304C3E0D00AA5491 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -253,13 +209,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2BBA8786304C3E0D00AA5491 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -267,11 +216,6 @@
 			isa = PBXTargetDependency;
 			target = 2BBA8770304C3E0C00AA5491 /* MyWeather */;
 			targetProxy = 2BBA8781304C3E0D00AA5491 /* PBXContainerItemProxy */;
-		};
-		2BBA878C304C3E0D00AA5491 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2BBA8770304C3E0C00AA5491 /* MyWeather */;
-			targetProxy = 2BBA878B304C3E0D00AA5491 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -475,6 +419,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
@@ -497,51 +442,12 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyWeather.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyWeather";
-			};
-			name = Release;
-		};
-		2BBA879B304C3E0D00AA5491 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 32AK6Z32QS;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = edfroll.personal.MyWeatherUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = MyWeather;
-			};
-			name = Debug;
-		};
-		2BBA879C304C3E0D00AA5491 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 32AK6Z32QS;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = edfroll.personal.MyWeatherUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = MyWeather;
 			};
 			name = Release;
 		};
@@ -575,16 +481,33 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		2BBA879A304C3E0D00AA5491 /* Build configuration list for PBXNativeTarget "MyWeatherUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2BBA879B304C3E0D00AA5491 /* Debug */,
-				2BBA879C304C3E0D00AA5491 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D0A6438B6D8D142B1E15016B /* XCLocalSwiftPackageReference "ChartKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ChartKit;
+		};
+		D44DFDDE633AAB35C3DB6F30 /* XCLocalSwiftPackageReference "WeatherCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WeatherCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5565694C8ED3035D4CE2C25B /* WeatherCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WeatherCore;
+		};
+		89892ADF28E1B7C3ABEFF224 /* ChartKitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ChartKitCore;
+		};
+		8F465DDAE574976604AC8121 /* ChartKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ChartKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2BBA8769304C3E0C00AA5491 /* Project object */;
 }

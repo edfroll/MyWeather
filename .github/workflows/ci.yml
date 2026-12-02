@@ -17,6 +17,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The SwiftLint version is pinned by the image tag. Locally the pre-push hook lints with the same version
+  # (.githooks/pre-push, harness §7.2). Change the tag together with EXPECTED_VERSION there (MW-63).
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container: ghcr.io/realm/swiftlint:0.65.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: SwiftLint
+        run: |
+          swiftlint version
+          swiftlint lint --strict --reporter github-actions-logging
+
   test:
     runs-on: xcode-27
     timeout-minutes: 30
@@ -38,6 +52,14 @@ jobs:
           fi
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
+
+      - name: WeatherCore package tests
+        run: |
+          swift --version
+          swift test --package-path Packages/WeatherCore
+
+      - name: ChartKit package tests
+        run: swift test --package-path Packages/ChartKit
 
       - name: Pick simulator
         run: |
@@ -79,3 +101,17 @@ jobs:
         with:
           name: xcresult
           path: build/*.xcresult
+
+  # ChartKitCore builds on Foundation alone; the manifest drops the SwiftUI target on Linux (A-41).
+  # Not a required check without Edward's decision (MW-30).
+  chartkit-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.4-noble
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: ChartKitCore tests on Linux
+        run: |
+          swift --version
+          swift test --package-path Packages/ChartKit
