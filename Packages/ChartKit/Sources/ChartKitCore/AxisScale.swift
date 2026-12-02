@@ -22,6 +22,8 @@ public struct AxisScale: Sendable, Equatable {
     private static let tolerance = 1e-9
     private static let mantissas: [Double] = [1, 2, 2.5, 5]
     private static let maxExponentSpan = 20
+    /// 2^53: integers below it are exact in `Double`.
+    private static let exactIntegerBound = 9_007_199_254_740_992.0
 
     /// Values that map to normalized 0 and 1.
     public let domain: ClosedRange<Double>
@@ -71,8 +73,7 @@ public struct AxisScale: Sendable, Equatable {
             for mantissa in Self.mantissas {
                 let step = Self.step(mantissa: mantissa, exponent: exponent)
                 guard step >= minStep - Self.tolerance, isMultipleOfMinStep(step) else { continue }
-                let ticks = ticks(mantissa: mantissa, exponent: exponent, step: step)
-                if ticks.count <= limit { return ticks }
+                if let ticks = ticks(mantissa: mantissa, exponent: exponent, step: step, limit: limit) { return ticks }
             }
         }
         return []
@@ -83,11 +84,14 @@ public struct AxisScale: Sendable, Equatable {
         return abs(ratio - ratio.rounded()) < Self.tolerance
     }
 
-    private func ticks(mantissa: Double, exponent: Int, step: Double) -> [Double] {
-        let first = Int(ceil(tickRange.lowerBound / step - Self.tolerance))
-        let last = Int(floor(tickRange.upperBound / step + Self.tolerance))
+    /// `nil` when this step gives more than `limit` ticks or the indices are not exact integers.
+    private func ticks(mantissa: Double, exponent: Int, step: Double, limit: Int) -> [Double]? {
+        let first = ceil(tickRange.lowerBound / step - Self.tolerance)
+        let last = floor(tickRange.upperBound / step + Self.tolerance)
         guard first <= last else { return [] }
-        return (first...last).map { index in
+        guard last - first + 1 <= Double(limit),
+              abs(first) < Self.exactIntegerBound, abs(last) < Self.exactIntegerBound else { return nil }
+        return (Int(first)...Int(last)).map { index in
             index == 0 ? 0 : Self.tick(index: index, mantissa: mantissa, exponent: exponent)
         }
     }

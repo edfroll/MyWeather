@@ -102,6 +102,23 @@ struct XAxisTicksTests {
         #expect(ticks.dates.allSatisfy { moscow.startOfDay(for: $0) == $0 })
     }
 
+    @Test func twoDayParityDoesNotShiftOnPan() throws {
+        let moscow = try calendar("Europe/Moscow")
+        let start = try #require(moscow.date(from: DateComponents(year: 2026, month: 12, day: 2)))
+        let shifted = try #require(moscow.date(byAdding: .day, value: 1, to: start))
+        let windowA = DateInterval(start: start, duration: 10 * 86_400)
+        let windowB = DateInterval(start: shifted, duration: 10 * 86_400)
+        let ticksA = try #require(configuration(moscow).ticks(in: windowA, plotWidth: 250))
+        let ticksB = try #require(configuration(moscow).ticks(in: windowB, plotWidth: 250))
+        #expect(ticksA.granularity == .twoDays)
+        #expect(ticksB.granularity == .twoDays)
+        let overlap = try #require(windowA.intersection(with: windowB))
+        let inA = Set(ticksA.dates.filter { overlap.contains($0) })
+        let inB = Set(ticksB.dates.filter { overlap.contains($0) })
+        #expect(!inA.isEmpty)
+        #expect(inA == inB)
+    }
+
     @Test func tenDaysOnWiderCard() throws {
         let moscow = try calendar("Europe/Moscow")
         let start = try #require(moscow.date(from: DateComponents(year: 2026, month: 12, day: 2)))

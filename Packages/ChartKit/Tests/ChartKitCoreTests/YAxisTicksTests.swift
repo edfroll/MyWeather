@@ -77,6 +77,17 @@ struct YAxisTicksTests {
         #expect(try #require(ticks.first).sign == .plus)
     }
 
+    @Test(arguments: [[1e30, 1e30 + 1e10], [1e300, 2e300]])
+    func hugeValuesDoNotCrash(values: [Double]) throws {
+        let scale = try #require(AxisScale(values: values, options: AxisOptions(labelFractionDigits: 0)))
+        let ticks = scale.ticks()
+        #expect(ticks.count <= 5)
+        for tick in ticks {
+            let tolerance = abs(tick) * 1e-9 + 1e-9
+            #expect(scale.tickRange.lowerBound - tolerance <= tick && tick <= scale.tickRange.upperBound + tolerance)
+        }
+    }
+
     @Test func propertiesOnRandomRanges() throws {
         var generator = SplitMix64(state: 42)
         for _ in 0..<1000 {

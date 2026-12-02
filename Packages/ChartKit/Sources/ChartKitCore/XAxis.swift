@@ -6,7 +6,7 @@ public enum XAxisGranularity: Sendable, Equatable, CaseIterable {
     case day, twoDays, week
     case month, quarter, year
 
-    private var hourStep: Int? {
+    fileprivate var hourStep: Int? {
         switch self {
         case .oneHour: 1
         case .twoHours: 2
@@ -19,19 +19,18 @@ public enum XAxisGranularity: Sendable, Equatable, CaseIterable {
 
     /// Only used to choose a step, never to compute dates.
     fileprivate var approximateDuration: TimeInterval {
-        if let hourStep { return 3600 * Double(hourStep) }
         let month: TimeInterval = 2_629_746
         switch self {
+        case .oneHour, .twoHours, .threeHours, .sixHours, .twelveHours:
+            return hourStep.map { 3600 * Double($0) } ?? 0
         case .day: return 86_400
         case .twoDays: return 172_800
         case .week: return 604_800
         case .month: return month
         case .quarter: return 3 * month
-        default: return 31_556_952
+        case .year: return 31_556_952
         }
     }
-
-    fileprivate var hours: Int? { hourStep }
 }
 
 /// Ticks of the visible X domain and the step that produced them.
@@ -69,14 +68,15 @@ public struct XAxisConfiguration: Sendable {
     }
 
     private func candidates(for granularity: XAxisGranularity, in visible: DateInterval) -> [Date] {
-        if let hours = granularity.hours { return hourTicks(step: hours, in: visible) }
         switch granularity {
+        case .oneHour, .twoHours, .threeHours, .sixHours, .twelveHours:
+            return granularity.hourStep.map { hourTicks(step: $0, in: visible) } ?? []
         case .day: return dayTicks(every: 1, in: visible)
         case .twoDays: return dayTicks(every: 2, in: visible)
         case .week: return calendarTicks(component: .weekOfYear, in: visible, keep: { _ in true })
         case .month: return calendarTicks(component: .month, in: visible, keep: { _ in true })
         case .quarter: return calendarTicks(component: .month, in: visible, keep: { [1, 4, 7, 10].contains($0) })
-        default: return calendarTicks(component: .year, in: visible, keep: { _ in true })
+        case .year: return calendarTicks(component: .year, in: visible, keep: { _ in true })
         }
     }
 
@@ -107,7 +107,12 @@ public struct XAxisConfiguration: Sendable {
         var result: [Date] = []
         var day = calendar.startOfDay(for: visible.start)
         while day <= visible.end {
-            if days == 1 || isEvenDay(day) { result.append(day) }
+            if days == 1 {
+                result.append(day)
+            } else {
+                guard let isEven = isEvenDay(day) else { break }
+                if isEven { result.append(day) }
+            }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
@@ -118,9 +123,9 @@ public struct XAxisConfiguration: Sendable {
         calendar.date(from: DateComponents(year: 2000, month: 1, day: 1))
     }
 
-    private func isEvenDay(_ day: Date) -> Bool {
+    private func isEvenDay(_ day: Date) -> Bool? {
         guard let referenceDay,
-              let offset = calendar.dateComponents([.day], from: referenceDay, to: day).day else { return false }
+              let offset = calendar.dateComponents([.day], from: referenceDay, to: day).day else { return nil }
         return offset % 2 == 0
     }
 
