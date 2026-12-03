@@ -12,7 +12,8 @@ public struct AxisOptions: Sendable, Equatable {
     public init(upperCap: Double? = nil, headroom: Double = 1.08, labelFractionDigits: Int) {
         self.upperCap = upperCap
         self.headroom = Swift.max(1, headroom)
-        self.labelFractionDigits = Swift.max(0, labelFractionDigits)
+        // Above 15 digits `minStep` is lost in `Double` precision; from 309 `pow(10, ...)` overflows.
+        self.labelFractionDigits = Swift.min(Swift.max(0, labelFractionDigits), 15)
     }
 }
 

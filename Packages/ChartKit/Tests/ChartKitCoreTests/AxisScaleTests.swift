@@ -163,5 +163,6 @@ struct AxisScaleTests {
         let options = AxisOptions(upperCap: 100, headroom: 0.5, labelFractionDigits: -2)
         #expect(options.headroom == 1)
         #expect(options.labelFractionDigits == 0)
+        #expect(AxisOptions(labelFractionDigits: 400).labelFractionDigits == 15)
     }
 }
