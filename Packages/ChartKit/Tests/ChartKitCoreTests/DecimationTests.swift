@@ -88,11 +88,21 @@ struct DecimationTests {
         #expect(output == series([5, nil, 1, 9, 3]))
     }
 
+    @Test(arguments: [
+        ([5, nil, nil, .nan, 1] as [Double?], [(0.0, 5.0), (1, nil), (4, 1)] as [(Double, Double?)]),
+        ([nil, nil, 5] as [Double?], [(0.0, nil), (2, 5)] as [(Double, Double?)]),
+    ])
+    func consecutiveBreaksCollapse(_ input: [Double?], _ expected: [(Double, Double?)]) throws {
+        let output = try fourHours().points(series(input))
+        #expect(output == expected.map { ChartPoint(date: hours($0.0), value: $0.1) })
+    }
+
     @Test func panDoesNotMoveBuckets() throws {
         let input = (0..<40).map { ChartPoint(date: hours(Double($0)), value: Double(($0 * 37) % 11)) }
         let first = try #require(Decimation(visible: interval(0, 40), plotWidth: 10, density: 1))
         let second = try #require(Decimation(visible: interval(2, 42), plotWidth: 10, density: 1))
         #expect(first.points(input) == second.points(input))
+        #expect(first.points(input).count < input.count)
     }
 
     @Test func randomSeriesProperties() throws {

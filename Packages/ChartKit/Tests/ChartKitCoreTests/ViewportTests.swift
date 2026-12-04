@@ -129,6 +129,7 @@ struct ViewportTests {
 
     @Test func anchorOutsideWindowIsTakenAtEdge() {
         #expect(isClose(makeViewport().zoomed(by: 2, around: hours(100)).visible, 36, 48))
+        #expect(isClose(makeViewport().zoomed(by: 2, around: hours(0)).visible, 24, 36))
     }
 
     @Test(arguments: [0, -1, Double.nan, Double.infinity])

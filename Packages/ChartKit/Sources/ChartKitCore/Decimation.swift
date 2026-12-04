@@ -17,8 +17,8 @@ public struct Decimation: Sendable, Equatable {
     }
 
     /// Each bucket keeps its lowest and its highest point in their input order; on equal values the earlier one.
-    /// A point without a finite value closes the current bucket and comes out with a `nil` value:
-    /// a break stays a break.
+    /// A point without a finite value closes the current bucket and comes out with a `nil` value;
+    /// a run of such points gives one `nil`, at the date of the first: a break stays a break.
     public func points(_ points: some Sequence<ChartPoint>) -> [ChartPoint] {
         var result: [ChartPoint] = []
         var bucket: PointBucket?
@@ -26,7 +26,10 @@ public struct Decimation: Sendable, Equatable {
             guard let value = point.value, value.isFinite else {
                 bucket?.flush(into: &result)
                 bucket = nil
-                result.append(ChartPoint(date: point.date, value: nil))
+                let previousIsBreak = result.last.map { $0.value == nil } ?? false
+                if !previousIsBreak {
+                    result.append(ChartPoint(date: point.date, value: nil))
+                }
                 continue
             }
             let key = bucketKey(of: point.date)
