@@ -44,9 +44,10 @@ public struct Decimation: Sendable, Equatable {
         return result
     }
 
-    /// Each bucket folds into one band dated by its first band: the minimum of minimums, the maximum of maximums,
-    /// `avg` weighted by `count` and the sum of counts (A-12). Non-finite values are skipped; negative counts weigh 0;
-    /// without any positive count `avg` is the plain mean. A bucket of one band keeps it unchanged.
+    /// Each bucket folds into one band dated by its first band: the minimum of minimums, the maximum of maximums
+    /// and `avg` weighted by `count` (A-12). `count` is the sum of the counts that weigh `avg`: bands with a finite
+    /// `avg`, negative counts as 0. Non-finite values are skipped; without any positive count `avg` is the plain
+    /// mean. A bucket of one band keeps it unchanged.
     public func bands(_ bands: some Sequence<ChartBand>) -> [ChartBand] {
         var result: [ChartBand] = []
         var bucket: BandBucket?
