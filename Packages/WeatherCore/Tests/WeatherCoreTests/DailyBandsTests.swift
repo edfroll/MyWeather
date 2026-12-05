@@ -1,14 +1,12 @@
 import Foundation
 import Testing
-@testable import WeatherCore
+import WeatherCore
 
 struct DailyBandsTests {
     private struct DayCase {
         let month: Int, day: Int, count: Int
         let low: Double, mean: Double, high: Double
     }
-
-    private func close(_ lhs: Double, _ rhs: Double) -> Bool { abs(lhs - rhs) < 1e-3 }
 
     @Test func berlinDaylightSaving() throws {
         let archive = try OpenMeteoDecoding.decodeArchive(Fixture.data("archive-berlin-year"))
@@ -23,14 +21,12 @@ struct DailyBandsTests {
             DayCase(month: 7, day: 15, count: 24, low: 16.7, mean: 18.908333, high: 22.1),
         ]
         for item in cases {
-            let (month, day, count) = (item.month, item.day, item.count)
-            let (low, mean, high) = (item.low, item.mean, item.high)
-            let date = try localDate(year: 2025, month: month, day: day, in: cal)
+            let date = try localDate(year: 2025, month: item.month, day: item.day, in: cal)
             let band = try #require(bands.first { $0.date == date })
-            #expect(band.count == count)
-            #expect(close(band.min, low))
-            #expect(close(band.avg, mean))
-            #expect(close(band.max, high))
+            #expect(band.count == item.count)
+            #expect(close(band.min, item.low))
+            #expect(close(band.avg, item.mean))
+            #expect(close(band.max, item.high))
         }
     }
 

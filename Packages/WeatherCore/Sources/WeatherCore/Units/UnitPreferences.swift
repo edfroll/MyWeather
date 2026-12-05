@@ -22,8 +22,8 @@ public struct UnitPreferences: Sendable, Equatable {
         self.pressure = pressure
     }
 
-    /// Countries that read wind in m/s and pressure in mmHg.
-    private static let mmHgRegions: Set<String> = ["RU", "BY", "KZ"]
+    /// RU, BY, KZ: m/s wind and mmHg pressure by default (UX S6).
+    private static let localUnitRegions: Set<String> = ["RU", "BY", "KZ"]
 
     /// `value` in `metric.siUnit` → the chosen unit. Identity for percent, degrees, dimensionless.
     public func displayValue(_ value: Double, of metric: Metric) -> Double {
@@ -60,15 +60,19 @@ public struct UnitPreferences: Sendable, Equatable {
                  regionCode: locale.region?.identifier)
     }
 
-    /// The UX S6 table (D-12).
+    /// The UX S6 table (D-12):
+    /// temperature — `.fahrenheit` if `temperature == .fahrenheit`, else `.celsius`;
+    /// precipitation — `.us` → inches, otherwise millimetres;
+    /// wind — `.us` or `.uk` → mph; region RU, BY, KZ → m/s; otherwise km/h;
+    /// pressure — region RU, BY, KZ → mmHg; otherwise hPa.
     package static func defaults(measurementSystem: Locale.MeasurementSystem, temperature: UnitTemperature,
                                  regionCode: String?) -> UnitPreferences {
         let isUS = measurementSystem == .us
         let isUK = measurementSystem == .uk
-        let isEastern = regionCode.map { mmHgRegions.contains($0) } ?? false
+        let usesLocalUnits = regionCode.map { localUnitRegions.contains($0) } ?? false
         let wind: WindSpeedUnit = if isUS || isUK {
             .milesPerHour
-        } else if isEastern {
+        } else if usesLocalUnits {
             .metersPerSecond
         } else {
             .kilometersPerHour
@@ -77,7 +81,7 @@ public struct UnitPreferences: Sendable, Equatable {
             temperature: temperature == .fahrenheit ? .fahrenheit : .celsius,
             windSpeed: wind,
             precipitation: isUS ? .inches : .millimeters,
-            pressure: isEastern ? .millimetersOfMercury : .hectopascals
+            pressure: usesLocalUnits ? .millimetersOfMercury : .hectopascals
         )
     }
 

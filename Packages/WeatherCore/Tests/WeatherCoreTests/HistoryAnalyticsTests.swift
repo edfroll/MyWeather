@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import WeatherCore
+import WeatherCore
 
 struct HistoryAnalyticsTests {
     private struct Setup {
@@ -19,25 +19,25 @@ struct HistoryAnalyticsTests {
 
     @Test func dailyBands() async throws {
         let env = try setup()
-        let (data, range, cal) = (env.grid, env.range, env.calendar)
-        let result = await HistoryAnalytics().dailyBands(.temperature, in: data, range: range, calendar: cal)
-        #expect(result == Aggregation.dailyBands(.temperature, in: data, range: range, calendar: cal))
+        let result = await HistoryAnalytics().dailyBands(
+            .temperature, in: env.grid, range: env.range, calendar: env.calendar)
+        #expect(result == Aggregation.dailyBands(.temperature, in: env.grid, range: env.range, calendar: env.calendar))
         #expect(!result.isEmpty)
     }
 
     @Test func rainTotals() async throws {
         let env = try setup()
-        let (data, range, cal) = (env.grid, env.range, env.calendar)
-        let result = await HistoryAnalytics().rainTotals(in: data, range: range, period: .month, calendar: cal)
-        #expect(result == Aggregation.rainTotals(in: data, range: range, period: .month, calendar: cal))
+        let result = await HistoryAnalytics().rainTotals(
+            in: env.grid, range: env.range, period: .month, calendar: env.calendar)
+        #expect(result == Aggregation.rainTotals(
+            in: env.grid, range: env.range, period: .month, calendar: env.calendar))
         #expect(result.count == 12)
     }
 
     @Test func windRose() async throws {
         let env = try setup()
-        let (data, range) = (env.grid, env.range)
-        let result = await HistoryAnalytics().windRose(in: data, range: range)
-        #expect(result == Aggregation.windRose(in: data, range: range))
+        let result = await HistoryAnalytics().windRose(in: env.grid, range: env.range)
+        #expect(result == Aggregation.windRose(in: env.grid, range: env.range))
         #expect(result != nil)
     }
 }

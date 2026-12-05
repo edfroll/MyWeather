@@ -1,10 +1,8 @@
 import Foundation
 import Testing
-@testable import WeatherCore
+import WeatherCore
 
 struct RainTotalsTests {
-    private func close(_ lhs: Double, _ rhs: Double) -> Bool { abs(lhs - rhs) < 1e-3 }
-
     @Test func weeksFollowLocale() throws {
         let ruCal = try calendar("Europe/Moscow", locale: "ru_RU")
         let usCal = try calendar("Europe/Moscow", locale: "en_US")

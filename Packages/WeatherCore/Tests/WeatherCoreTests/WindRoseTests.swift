@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import WeatherCore
+import WeatherCore
 
 struct WindRoseTests {
     @Test(arguments: [

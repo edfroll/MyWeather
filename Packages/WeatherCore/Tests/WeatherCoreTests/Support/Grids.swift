@@ -24,3 +24,5 @@ func localDate(year: Int, month: Int, day: Int, hour: Int = 0, in calendar: Cale
 func interval(from start: Date, to end: Date) -> DateInterval {
     DateInterval(start: start, end: end)
 }
+
+func close(_ lhs: Double, _ rhs: Double) -> Bool { abs(lhs - rhs) < 1e-3 }

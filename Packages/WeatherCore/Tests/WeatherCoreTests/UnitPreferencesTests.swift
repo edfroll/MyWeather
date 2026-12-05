@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import WeatherCore
+import WeatherCore
 
 struct UnitPreferencesTests {
     private let siUnits = UnitPreferences(temperature: .celsius, windSpeed: .metersPerSecond,
