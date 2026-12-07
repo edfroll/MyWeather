@@ -2,8 +2,10 @@ name: Source branch
 
 # main is written only by the release PR from develop (harness §3.1). A ruleset cannot restrict the source branch,
 # so this check does: it is required in the main ruleset (harness §3.4, MW-22).
+# pull_request_target takes this file from main, so a PR cannot turn the check green by editing it.
+# Safe here: no checkout, no code from the PR runs, permissions are empty, head_ref goes through env.
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
     # edited: a PR retargeted to main from another base gets a clear red check instead of a missing one.
     types: [opened, synchronize, reopened, edited]
