@@ -583,11 +583,12 @@ in-memory `ModelContainer`; тест — несовпадение схемы к�
 ### A-34. Репозиторий: склейка запросов и идемпотентность
 **Решение:** `actor WeatherRepository` в `WeatherCore` — точка входа для ViewModel: `forecast(for:)`,
 `history(for:range:) -> AsyncThrowingStream<HistoryProgress>` (части от новых к старым), `refreshTail(for:)`.
-Внутри — словарь задач в полёте по ключу запроса: второй вызов ждёт первую задачу, а не шлёт дубль. Разбор ответа —
-`@concurrent`-функция, которую актор ждёт через `await`: пока разбирается годовой ответ, актор свободен для соседних
-запросов. Запись в кэш — после успешного разбора, целым чанком; падение посреди загрузки оставляет кэш в прежнем
-согласованном состоянии (P10). Время — зависимость: репозиторий получает `now: @Sendable () -> Date` через
-инициализатор, как и транспорт; TTL, хвост и «текущий час» считаются только от него.
+Внутри — словарь задач в полёте по ключу запроса: второй вызов ждёт первую задачу, а не шлёт дубль. Сеть и разбор
+ответа — в `OpenMeteoClient` (`Sendable`-структура; методы `package`, приложению не видны — MW-39 D-8): клиент ждёт
+`@concurrent`-функцию разбора (`OpenMeteoDecoding`, MW-39 D-7), актор ждёт клиента через `await`. Пока разбирается
+годовой ответ, актор свободен для соседних запросов. Запись в кэш — после успешного разбора, целым чанком; падение
+посреди загрузки оставляет кэш в прежнем согласованном состоянии (P10). Время — зависимость: репозиторий получает
+`now: @Sendable () -> Date` через инициализатор, как и транспорт; TTL, хвост и «текущий час» считаются только от него.
 Предпросмотр S3 идёт тем же путём: прогноз города кэшируется под его ключом (A-31) ещё до «Добавить». После «Добавить»
 кэш переиспользуется; без «Добавить» чанки остаются без `StoredLocation` и вытесняются первыми (A-33).
 **Почему не:** склейка на стороне ViewModel — у двух экранов одной локации (S1 и S2) были бы два запроса.
@@ -669,7 +670,7 @@ async-API, а продолжение надо возобновить ровно 
 | MyWeatherTests | `MainActor` | `YES` | — |
 | `ChartKit` | `MainActor` | `YES` | — |
 | `ChartKitCore` и тесты | `nonisolated` | `YES` | всё: чистые `Sendable`-значения и функции |
-| `WeatherCore` и тесты | `nonisolated` | `YES` | `WeatherStore` (`@ModelActor`), `WeatherRepository` (`actor`), разбор и агрегации — через `HistoryAnalytics` (ниже); на главном только `LocationService` (A-36) |
+| `WeatherCore` и тесты | `nonisolated` | `YES` | `WeatherStore` (`@ModelActor`), `WeatherRepository` (`actor`), разбор — через `OpenMeteoClient`, агрегации — через `HistoryAnalytics` (ниже); на главном только `LocationService` (A-36) |
 
 Приложение и `ChartKit` — вью и ViewModel, им главный актор по умолчанию даёт `@MainActor` бесплатно (research §1.1
 п. 1). Пакеты с данными и алгоритмами — `nonisolated` по умолчанию: репозиторий не может «тихо» оказаться на
@@ -685,7 +686,8 @@ Approachable Concurrency `nonisolated async` выполняется на исп�
   (≤ 1 826 точек на серию после A-49) или на почасовом прогнозе (≤ 384 ч, A-21), это не тяжёлая работа;
 - приложению открыт только `public`-фасад `HistoryAnalytics` — `nonisolated struct` с `@concurrent async`-методами
   («суточные полосы за диапазон», «суммы осадков», «роза за диапазон»), которые вызывают синхронные функции под
-  собой; разбор ответа — `@concurrent`-функция, её вызывает и ждёт только `WeatherRepository` (A-34);
+  собой; разбор ответа — `@concurrent`-функция, её ждёт `OpenMeteoClient` (MW-39 D-7); методы клиента — `package`,
+  приложение их не видит и получает данные через `WeatherRepository` (A-34, MW-39 D-8);
 - в приложении то же для `ChartDataIndex`: одна `@concurrent async`-функция построения индекса.
 Так «агрегация пяти лет на главном потоке» не собирается: из ViewModel синхронную агрегацию просто не видно.
 
@@ -746,7 +748,8 @@ Xcode удаляется отдельным тикетом инфраструк�
   Packages/WeatherCore` и `swift test --package-path Packages/ChartKit`. Сейчас он отбирает
   `-only-testing:MyWeatherTests`, и тесты пакетов в схему приложения не входят; без этих шагов акцент №3 (кэш,
   хвост, шов, догрузка) в CI не проверялся бы вовсе.
-- **Linux-job** `ubuntu-latest`: `swift test --package-path Packages/ChartKit`. `swift test` собирает все таргеты
+- **Linux-job `chartkit-linux`** `ubuntu-latest` (обязательный check в rulesets — harness §3.4, решение Edward
+  02.12.2026): `swift test --package-path Packages/ChartKit`. `swift test` собирает все таргеты
   пакета, а `--filter` отбирает только запуск, поэтому граница задаётся в манифесте: таргет `ChartKit` (SwiftUI +
   Charts) объявляется в `Package.swift` под `#if canImport(SwiftUI)`. Манифест вычисляется на хосте: на macOS в
   пакете оба таргета, на Linux — только `ChartKitCore` и его тесты. Исходники `ChartKit` условной компиляцией не
@@ -759,8 +762,10 @@ Xcode удаляется отдельным тикетом инфраструк�
 компиляция расползается по файлам; отдельный пакет для ядра — ломает E1.
 **Основание:** roadmap §4 п. 2; продукт §8 (CI: сборка и тесты); `.github/workflows/ci.yml`; `CLAUDE.md` («код
 приложения в облаке не пишется»).
-**Как проверяется:** CI — в логе check `test` есть прогон `WeatherCoreTests` и `ChartKitCoreTests`; Linux-job зелёный.
-**Пометка:** [Edward] (E3) + тесты пакетов в check `test` [сам: MW-23 K-6]
+**Как проверяется:** CI — в логе check `test` есть прогон `WeatherCoreTests` и `ChartKitCoreTests`; Linux-job
+`chartkit-linux` — обязательный check в rulesets `main` и `develop` (harness §3.4): PR с красным Linux-job не вливается.
+**Пометка:** [Edward] (E3) + тесты пакетов в check `test` [сам: MW-23 K-6] + `chartkit-linux` обязательный
+[Edward, 02.12.2026, MW-66 N-1]
 
 ### A-42. Тесты без сети: фикстуры
 **Решение:** фикстуры — реальные ответы API, записанные один раз скриптом `docs/research/fixtures/record.py`
