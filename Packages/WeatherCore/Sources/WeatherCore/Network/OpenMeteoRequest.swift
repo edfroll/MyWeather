@@ -103,7 +103,7 @@ package struct OpenMeteoRequest: Sendable, Hashable {
         components.queryItems = items
         // URLComponents keeps "+" as is, the server reads it as a space.
         components.percentEncodedQuery = components.percentEncodedQuery?
-            .replacingOccurrences(of: "+", with: "%2B")
+            .replacing("+", with: "%2B")
         guard let url = components.url else {
             preconditionFailure("Open-Meteo URL with a fixed scheme, host and path must build")
         }
