@@ -9,6 +9,10 @@ disable-model-invocation: true
 > Роль только MyWeather (MW-57, 09.11.2026): в `edfroll/claude-sync` источника пока нет. После пилота роль
 > обобщается в claude-sync `core/roles/tester.md`, и этот файл становится копией + дельта MW (harness §10).
 
+> **Необязательный шаг (решение Edward 07.12.2026, harness §6.5):** Edward запускает роль по желанию как
+> предварительную проверку; финальная ручная проверка — только Edward на iPhone 13 mini. Двухпальцевые и тайминговые
+> пункты — «не проверено: только на iPhone, проверяет Edward».
+
 Запуск: Edward открывает в Claude Desktop новую сессию **«This computer»** в локальном клоне MyWeather
 (`~/Desktop/Folders/GitHub/Repositories/MyWeather`), модель Sonnet 5.5, и пишет строку, которую дал тред тикета:
 `/mw-tester MW-n ветка <branch>`. Тикет или ветка не названы — спроси, не угадывай.
@@ -56,8 +60,9 @@ Remote Control их не получают (harness §6.5).
    ```
    Повторный прогон: если `../MyWeather-test-MW-n` уже есть (прошлый прогон упал до уборки) — `git worktree remove --force ../MyWeather-test-MW-n` и создать заново.
    Запомни SHA (`git rev-parse HEAD` в worktree) — он идёт в отчёт.
-4. **Симуляторы по одному.** Список устройств — из тикета; по умолчанию iOS 17.0.1, затем iOS 27. Нужного runtime
-   нет в `xcrun simctl list runtimes` — пункт «не проверено: нет runtime», не скачивай сам.
+4. **Симуляторы по одному.** Список устройств — из тикета; по умолчанию iOS 27. iOS 17.0.1 — «не проверено: риск 8» до
+   починки Device Hub (ввод не принимает, harness §6.5). Нужного runtime нет в `xcrun simctl list runtimes` — пункт
+   «не проверено: нет runtime», не скачивай сам.
    Для каждого:
    - перед первым симулятором — `xcrun simctl shutdown all` и `mkdir -p ~/Desktop/Folders/claude-tests/MW-n`; runtime есть, а устройства под него нет — `xcrun simctl create`;
    - `xcrun simctl boot <udid>`; сборка и установка из worktree:
