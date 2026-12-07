@@ -51,7 +51,8 @@ API (`open-meteo-api.md`), roadmap (`roadmap.md`).
 ### A-2. Граф зависимостей
 **Решение:**
 - `ChartKitCore` → только Foundation. Без `SwiftUI`, `Charts`, `CoreGraphics`, `UIKit`; геометрия — `Double`.
-- `ChartKit` → `ChartKitCore`, `SwiftUI`, `Charts`. Реэкспорта нет: потребитель импортирует `ChartKit` и
+- `ChartKit` → `ChartKitCore`, `SwiftUI`, `Charts`; `UIKit` — только оверлей жестов графика под `#if canImport(UIKit)`
+  (A-11, A-40). Реэкспорта нет: потребитель импортирует `ChartKit` и
   `ChartKitCore` явно.
 - `WeatherCore` → Foundation, SwiftData, CoreLocation, MapKit (только обратный геокодинг, A-27). **Не зависит от
   `ChartKit`**: про графики не знает.
