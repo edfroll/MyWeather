@@ -217,6 +217,8 @@ public enum ChartContent<Key: Hashable & Sendable>: Sendable {
 конца жеста). Пока идёт pan, вертикальный `ScrollView` страницы стоит под `scrollDisabled` — страница не дрейфует.
 Ряды чипсов — нативные горизонтальные `ScrollView`, карточка осадков — `Chart` с `chartScrollableAxes(.horizontal)`
 (A-50); оба перехватывают горизонталь сами. Пейджер — `TabView(.page)` (iOS 17).
+При выключенном pan (A-10, «10 дней») drag-жест pan к графику не присоединяется вовсе: горизонталь уходит пейджеру
+(UX §2.3, строка «Дневной график»); crosshair там — только long-press → drag (MW-38).
 Если связка не держит таблицу жестов UX §2.3, следующая — в порядке прототипа MW-33: `TabView` с
 `simultaneousGesture`, `TabView` с `gesture`, затем пейджер на `ScrollView(.horizontal)` +
 `scrollTargetBehavior(.paging)` (iOS 17) с `scrollDisabled` на время жеста графика и теми же тремя способами.
