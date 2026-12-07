@@ -11,6 +11,7 @@ enum GestureAttachment: String, CaseIterable, Identifiable {
     case highPriority = "high"
     case simultaneous = "simultaneous"
     case plain = "gesture"
+    case uikit = "UIKit"
 
     var id: Self { self }
 }

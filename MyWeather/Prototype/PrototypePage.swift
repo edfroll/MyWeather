@@ -14,7 +14,11 @@ struct PrototypePage: View {
                     .font(.largeTitle.bold())
                 Text(verbatim: "Swipe here → next page")
                     .foregroundStyle(.secondary)
-                PrototypeChart(attachment: attachment, isChartPanning: $isChartPanning)
+                if attachment == .uikit {
+                    UIKitGestureChart(isChartPanning: $isChartPanning)
+                } else {
+                    PrototypeChart(attachment: attachment, isChartPanning: $isChartPanning)
+                }
                 ChipsRow()
                 ScrollableBarChart()
                 StaticBarChart()

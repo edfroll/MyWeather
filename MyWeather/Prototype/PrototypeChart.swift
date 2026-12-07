@@ -110,6 +110,7 @@ private struct AttachedGesture<G: Gesture>: ViewModifier {
         case .highPriority: content.highPriorityGesture(gesture)
         case .simultaneous: content.simultaneousGesture(gesture)
         case .plain: content.gesture(gesture)
+        case .uikit: content // never used: PrototypePage shows UIKitGestureChart for .uikit
         }
     }
 }
