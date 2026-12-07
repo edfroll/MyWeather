@@ -169,6 +169,9 @@ PR вливается сам, когда CI зелёный, треды закр�
   (заметки пилота п. 13).
 - Check `lint` (тот же workflow) обязателен в обоих ruleset'ах — сделано Edward 23.11.2026 (MW-62): на нём держится
   проверка глушителей A-39 и стиля.
+- Check `chartkit-linux` (тот же workflow, Linux-job A-41) обязателен в обоих ruleset'ах — решение Edward 02.12.2026
+  (architect-review-3, MW-66 N-1), записано MW-67; в rulesets сверено 07.12.2026. Без него auto-merge не ждал бы
+  Linux-job, и импорт SwiftUI/CoreGraphics в `ChartKitCore` влился бы с красным check.
 - Check `source-is-develop` (`.github/workflows/source-branch.yml`, MW-22) — только для PR в `main`: красный, если
   ветка-источник не `develop` или PR из форка. Запускается и при смене целевой ветки на `main` (тип `edited`).
   Событие `pull_request_target`: workflow берётся из `main`, поэтому PR не обойдёт check правкой самого

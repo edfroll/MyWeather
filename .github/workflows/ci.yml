@@ -103,7 +103,7 @@ jobs:
           path: build/*.xcresult
 
   # ChartKitCore builds on Foundation alone; the manifest drops the SwiftUI target on Linux (A-41).
-  # Not a required check without Edward's decision (MW-30).
+  # Required check in the main and develop rulesets (harness §3.4).
   chartkit-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 15
