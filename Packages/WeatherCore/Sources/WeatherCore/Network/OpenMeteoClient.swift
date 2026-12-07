@@ -23,6 +23,14 @@ public struct OpenMeteoClient: Sendable {
         return try await OpenMeteoDecoding.historicalUV(from: data)
     }
 
+    /// A blank name returns `[]` without a request; the trimmed name goes to the API.
+    package func search(_ name: String, language: SearchLanguage) async throws -> [City] {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        let data = try await send(.search(name: trimmed, language: language))
+        return try await OpenMeteoDecoding.search(from: data)
+    }
+
     private func send(_ request: OpenMeteoRequest) async throws -> Data {
         let result: (Data, HTTPURLResponse)
         do {
