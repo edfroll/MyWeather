@@ -216,7 +216,7 @@ Pan/zoom можно выключить конфигурацией: у «10 дн�
 **Пометка:** [сам: research №3, №4; механизм — решение Edward 07.12.2026, MW-33]
 
 ### A-11. Приоритет жестов: пейджер → вертикальный скролл → график
-**Решение [Edward, 07.12.2026]:** жесты графика живут в UIKit — прозрачный `UIView` поверх графика через
+**Решение [Edward, 07.12.2026]:** жесты графика живут в UIKit (в `ChartKit` — под `#if canImport(UIKit)`, A-40) — прозрачный `UIView` поверх графика через
 `UIViewRepresentable` (в `.chartOverlay`, координаты — по `plotFrame`), на нём распознаватели:
 - `UIPanGestureRecognizer` — pan периода. `gestureRecognizerShouldBegin`: только при `|x| > |y|` после порога pan,
   при вертикали отказывается. `maximumNumberOfTouches = 1`. Окно идёт за пальцем от точки касания.
@@ -230,9 +230,11 @@ Pan/zoom можно выключить конфигурацией: у «10 дн�
 графику, вертикаль — странице; ряды чипсов и карточка осадков (`Chart` с `chartScrollableAxes(.horizontal)`, A-50)
 — не предки и графика не ждут. Pan и pinch взаимоисключаются (`gestureRecognizerShouldBegin`), чтобы не сбивалась
 точка отсчёта pan. Пока активны crosshair или zoom, страница не скроллится: на их `.began` pan скролл-предков
-сбрасывается (`isEnabled = false → true`), вертикальный `ScrollView` дополнительно под `scrollDisabled`.
-Пейджер — `TabView(.page)`. При выключенном pan (A-10, «10 дней») pan-распознаватель не ставится: горизонталь уходит
-пейджеру (UX §2.3, «Дневной график»), crosshair — long-press.
+сбрасывается (`isEnabled = false → true`) — это наблюдаемое поведение UIKit, а не контракт (проверено прототипом,
+MW-33 RF-r5). Пока активен любой жест графика (pan, crosshair, zoom), вертикальный `ScrollView` страницы
+дополнительно стоит под `scrollDisabled`.
+Пейджер — `TabView(.page)`. При выключенных pan/zoom (A-10, «10 дней») pan- и pinch-распознаватели не ставятся: горизонталь
+уходит пейджеру (UX §2.3, «Дневной график»), crosshair — long-press.
 В `ChartKit` оверлей — под `#if canImport(UIKit)`: пакет собирается на macOS в обязательном check `test`, на macOS
 жестов нет (A-3, A-41).
 **Почему не:** SwiftUI-`DragGesture` с `highPriorityGesture`/`simultaneousGesture`/`gesture` — захватывает касание
@@ -751,8 +753,9 @@ job `lint` (MW-62).
 Снапшот- и UI-тестов нет. Тест проверяет поведение через публичный вход (P11). Таргет `MyWeatherUITests` из шаблона
 Xcode удаляется отдельным тикетом инфраструктуры. Тесты пакетов гоняются на хосте macOS, а не в симуляторе: в
 `Package.swift` обоих пакетов `platforms: [.iOS(.v17), .macOS(.v14)]`; API новее этих версий — под
-`#available(iOS …, macOS …, *)` (например, `MKReverseGeocodingRequest`, A-27); `UIKit` не импортируется ни в
-`WeatherCore`, ни в `ChartKit` и `ChartKitCore`: иначе тесты не соберутся на хосте macOS.
+`#available(iOS …, macOS …, *)` (например, `MKReverseGeocodingRequest`, A-27); `UIKit` не импортируется в
+`WeatherCore` и `ChartKitCore`; в `ChartKit` — только оверлей жестов графика под `#if canImport(UIKit)` (A-11):
+иначе тесты не соберутся на хосте macOS.
 **Почему не:** тесты агрегаций в приложении — нужен симулятор там, где хватает `swift test`.
 **Основание:** продукт §8; research §8 п. 5; P11.
 **Как проверяется:** CI (A-41).
@@ -1067,7 +1070,7 @@ Chore после merge, с согласия Edward.
 | 5 | ✅ Имена `swiftSettings` изоляции в Swift 6.4 | сверено в MW-30 (`docs/tasks/MW-30.md`, сверка имён): `.defaultIsolation` и upcoming features собираются на Swift 6.4 в CI | закрыт 11.11.2026 |
 | 6 | Один `ModelContainer` с двумя `ModelConfiguration` не примет `VersionedSchema` и `SchemaMigrationPlan` только для части моделей (A-28) | проверить в тесте A-28; фолбэк — два `ModelContainer` (пользовательские данные и кэш) за тем же `WeatherStore`, решение A-28 по сути не меняется | тикет кэша |
 | 7 | `UnitTemperature(forLocale:usage: .weather)` не отражает переключатель «Температура» в Настройках (сообщения на форуме Apple, документации нет) | проверка `ru_RU` + °F и `en_US` + °C на симуляторе или устройстве (docs/tasks/MW-41.md §8 п. 9); фолбэк — `usage: .general` или `MeasurementFormatter` в обёртке `UnitPreferences.defaults(for:)` | первый экран, читающий умолчания единиц |
-| 8 | Решение A-11 (UIKit-оверлей) не проверено на iOS 17 (минимальная версия): симуляторы iOS 17 не принимают ввод в Device Hub Xcode 27 | прогон ветки `MW-33-reject-fix` (A · TabView + UIKit) по `docs/tasks/MW-33.md` RF-10 на iOS 17.0.1 после починки Device Hub | открыт, без срока: заблокирован Device Hub Xcode 27 (решение Edward 07.12.2026 — на iOS 17 пока не ставим). MW-38 и MW-48 строятся на решении, проверенном на iOS 26/27 |
+| 8 | Решение A-11 (UIKit-оверлей) не проверено на iOS 17 (минимальная версия): симуляторы iOS 17 не принимают ввод в Device Hub Xcode 27 | прогон ветки `MW-33-reject-fix` (A · TabView + UIKit) по `docs/tasks/MW-33.md` RF-10 на iOS 17.0.1 после починки Device Hub | открыт, без срока: заблокирован Device Hub Xcode 27 (решение Edward 07.12.2026 — на iOS 17 пока не ставим). MW-38 и MW-48 строятся на решении, проверенном на iOS 26/27; провал на iOS 17 после починки — фолбэк: пейджер B (`ScrollView(.horizontal)` + paging) с тем же оверлеем, затем развилки `docs/tasks/MW-33.md` RF-r5/RF-r7 |
 
 ### Расхождения источников, закрытые без развилки
 
