@@ -9,6 +9,23 @@ private struct ResponseDTO: Decodable {
     let daily: [String: [Double?]]?
 }
 
+/// Geocoding response; never leaves this file. Required fields are optional here so a missing one
+/// becomes `.decoding` in one place, not a decoder error.
+private struct SearchDTO: Decodable {
+    struct Result: Decodable {
+        let id: Int?
+        let name: String?
+        let latitude: Double?
+        let longitude: Double?
+        let timezone: String?
+        let admin1: String?
+        let country: String?
+    }
+
+    /// Absent when nothing matched (API §6 п. 5).
+    let results: [Result]?
+}
+
 package enum OpenMeteoDecoding {
     package static func decodeForecast(_ data: Data) throws(WeatherError) -> Forecast {
         let dto = try decode(data)
@@ -73,6 +90,26 @@ package enum OpenMeteoDecoding {
         return try makeGrid(hourly, metrics: [.uvIndex])
     }
 
+    /// No `results` key is an empty answer, not an error. A record without a required field or with an unknown
+    /// time zone fails the whole response (D-9). Order is kept.
+    package static func decodeSearch(_ data: Data) throws(WeatherError) -> [City] {
+        let dto: SearchDTO
+        do {
+            dto = try JSONDecoder().decode(SearchDTO.self, from: data)
+        } catch {
+            throw .decoding
+        }
+        return try (dto.results ?? []).map { result throws(WeatherError) in
+            guard let id = result.id, let name = result.name,
+                  let latitude = result.latitude, let longitude = result.longitude,
+                  let identifier = result.timezone, let timeZone = TimeZone(identifier: identifier) else {
+                throw .decoding
+            }
+            return City(id: id, name: name, region: result.admin1, country: result.country,
+                        coordinate: Coordinate(latitude: latitude, longitude: longitude), timeZone: timeZone)
+        }
+    }
+
     @concurrent package static func forecast(from data: Data) async throws(WeatherError) -> Forecast {
         try decodeForecast(data)
     }
@@ -83,6 +120,10 @@ package enum OpenMeteoDecoding {
 
     @concurrent package static func historicalUV(from data: Data) async throws(WeatherError) -> HourlyGrid {
         try decodeHistoricalUV(data)
+    }
+
+    @concurrent package static func search(from data: Data) async throws(WeatherError) -> [City] {
+        try decodeSearch(data)
     }
 
     // MARK: - Shared rules
