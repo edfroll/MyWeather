@@ -9,8 +9,9 @@ disable-model-invocation: true
 > Роль только MyWeather (MW-57, 09.11.2026): в `edfroll/claude-sync` источника пока нет. После пилота роль
 > обобщается в claude-sync `core/roles/tester.md`, и этот файл становится копией + дельта MW (harness §10).
 
-> **Приостановлена (решение Edward 07.12.2026, harness §6.5):** ручные проверки — только на iPhone 13 mini Edward,
-> симулятор на Mac не гонять. Не запускайся до отмены решения; позвали — ответь Edward ссылкой на harness §6.5.
+> **Необязательный шаг (решение Edward 07.12.2026, harness §6.5):** Edward запускает роль по желанию как
+> предварительную проверку; финальная ручная проверка — только Edward на iPhone 13 mini. Двухпальцевые и тайминговые
+> пункты — «не проверено: только на iPhone, проверяет Edward».
 
 Запуск: Edward открывает в Claude Desktop новую сессию **«This computer»** в локальном клоне MyWeather
 (`~/Desktop/Folders/GitHub/Repositories/MyWeather`), модель Sonnet 5.5, и пишет строку, которую дал тред тикета:
