@@ -1,0 +1,34 @@
+name: Source branch
+
+# main is written only by the release PR from develop (harness §3.1). A ruleset cannot restrict the source branch,
+# so this check does: it is required in the main ruleset (harness §3.4, MW-22).
+# pull_request_target takes this file from main, so a PR cannot turn the check green by editing it.
+# Safe here: no checkout, no code from the PR runs, permissions are empty, head_ref goes through env.
+on:
+  pull_request_target:
+    branches: [main]
+    # edited: a PR retargeted to main from another base gets a clear red check instead of a missing one.
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  source-is-develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::PR into main must come from develop of $BASE_REPO (got: $HEAD_REPO:$HEAD_REF)"
+            exit 1
+          fi
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::PR into main must come from develop (got: $HEAD_REF)"
+            exit 1
+          fi
+          echo "Source branch: $HEAD_REF"
