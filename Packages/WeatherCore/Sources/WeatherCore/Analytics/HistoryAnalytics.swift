@@ -21,4 +21,11 @@ nonisolated public struct HistoryAnalytics: Sendable {
     public func windRose(in grid: HourlyGrid, range: DateInterval) async -> WindRose? {
         Aggregation.windRose(in: grid, range: range)
     }
+
+    /// S1 «Осадки» (A-25): `history` must hold the moment today 00:00 (MW-40 D-9).
+    @concurrent
+    public func precipitationStrip(history: HourlyGrid, forecast: HourlyGrid, now: Date,
+                                   calendar: Calendar) async -> [PrecipitationDay] {
+        Aggregation.precipitationStrip(history: history, forecast: forecast, now: now, calendar: calendar)
+    }
 }
