@@ -34,3 +34,31 @@ public struct LocalDate: Sendable, Hashable, Comparable {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
 }
+
+extension LocalDate {
+    /// This day shifted by `days` calendar days (D-6: Gregorian in GMT, every day is 86 400 s).
+    package func adding(days: Int) -> LocalDate {
+        guard let shifted = Self.gmtCalendar.date(byAdding: .day, value: days, to: midnightGMT) else {
+            preconditionFailure("Gregorian day arithmetic on a valid day must succeed")
+        }
+        return LocalDate(shifted, in: .gmt)
+    }
+
+    /// Calendar days from `self` to `other`: positive if `other` is later, 0 for the same day.
+    package func days(to other: LocalDate) -> Int {
+        Int((other.midnightGMT.timeIntervalSince(midnightGMT) / 86_400).rounded())
+    }
+
+    private var midnightGMT: Date {
+        guard let date = Self.gmtCalendar.date(from: DateComponents(year: year, month: month, day: day)) else {
+            preconditionFailure("A LocalDate built from a calendar day must convert back")
+        }
+        return date
+    }
+
+    private static let gmtCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+}
