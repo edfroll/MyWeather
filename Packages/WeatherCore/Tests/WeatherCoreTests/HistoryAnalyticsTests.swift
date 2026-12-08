@@ -40,4 +40,18 @@ struct HistoryAnalyticsTests {
         #expect(result == Aggregation.windRose(in: env.grid, range: env.range))
         #expect(result != nil)
     }
+
+    @Test func precipitationStrip() async throws {
+        let cal = try calendar("Europe/Berlin")
+        let today = try localDate(year: 2026, month: 11, day: 10, in: cal)
+        let history = try grid(start: today.addingTimeInterval(-8 * 86_400), metric: .precipitation,
+                               values: [Float](repeating: 1, count: 8 * 24 + 1))
+        let forecast = try grid(start: today, metric: .precipitation, values: [Float](repeating: 0.5, count: 384))
+        let now = today.addingTimeInterval(3600)
+        let result = await HistoryAnalytics().precipitationStrip(
+            history: history, forecast: forecast, now: now, calendar: cal)
+        let direct = Aggregation.precipitationStrip(history: history, forecast: forecast, now: now, calendar: cal)
+        #expect(result == direct)
+        #expect(result.count == 17)
+    }
 }

@@ -19,7 +19,16 @@ package enum HistorySource: Sendable, Hashable {
     }
 }
 
-package enum SearchLanguage: String, Sendable { case ru, en }
+package enum SearchLanguage: String, Sendable {
+    case ru, en
+
+    /// Only the first localization counts: `ru` in any region → `.ru`, anything else → `.en`.
+    /// The app passes `Bundle.main.preferredLocalizations`.
+    package init(preferredLocalizations: [String]) {
+        let first = preferredLocalizations.first.map { Locale.Language(identifier: $0).languageCode }
+        self = first == .russian ? .ru : .en
+    }
+}
 
 package struct OpenMeteoRequest: Sendable, Hashable {
     package let url: URL
@@ -94,7 +103,7 @@ package struct OpenMeteoRequest: Sendable, Hashable {
         components.queryItems = items
         // URLComponents keeps "+" as is, the server reads it as a space.
         components.percentEncodedQuery = components.percentEncodedQuery?
-            .replacingOccurrences(of: "+", with: "%2B")
+            .replacing("+", with: "%2B")
         guard let url = components.url else {
             preconditionFailure("Open-Meteo URL with a fixed scheme, host and path must build")
         }
