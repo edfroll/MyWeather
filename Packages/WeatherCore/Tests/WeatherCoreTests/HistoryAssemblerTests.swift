@@ -76,6 +76,20 @@ struct HistoryAssemblerTests {
         #expect((0..<49).allSatisfy { history.grid.value(.uvIndex, at: $0) == nil })
     }
 
+    @Test func gapsPerRunArchiveFirst() throws {
+        // Archive parts 0…10 and 20…48 (a hole between them), uv only 30…48.
+        let archive = [
+            try archivePart(start: origin, values: ramp(11)),
+            try archivePart(start: origin + 20 * hour, values: ramp(29)),
+        ]
+        let uvParts = [try uvPart(start: origin + 30 * hour, values: ramp(19))]
+        let history = try HistoryAssembler.assemble(archive: archive, uv: uvParts, range: twoDays, now: farFuture)
+        let archiveGap = SourceGap(interval: DateInterval(start: origin + 11 * hour, end: origin + 20 * hour),
+                                   metrics: Set(HistoryAssembler.archiveMetrics))
+        let uvGap = SourceGap(interval: DateInterval(start: origin, end: origin + 30 * hour), metrics: [.uvIndex])
+        #expect(history.gaps == [archiveGap, uvGap])
+    }
+
     @Test func nullInsidePartIsNotGap() throws {
         var values = ramp(49)
         values[10] = .nan
