@@ -678,6 +678,11 @@ enum PageState { case loading
   `AsyncStream` не получил бы копию, значения делились бы между ними, поэтому раздачи потока нет: у состояния
   авторизации один владелец (P9), делегат пишет в единственный `Continuation`.
 - Последние координаты сохраняются (A-37): без сети и без геолокации страница геопозиции показывает их кэш (UX §6.1).
+- **Уточнено в MW-47** (`docs/tasks/MW-47.md` D-1…D-4): третий метод `requestWhenInUseAuthorization()` — запрос
+  разрешения, ответ приходит в `authorization`, когда звать — решает `AppModel`. `Authorization` — `notDetermined`,
+  `denied` (в т. ч. `restricted` и неизвестные статусы), `authorized` (`whenInUse` и `always`). Без разрешения
+  `currentCoordinate()` сразу бросает `LocationError.notAuthorized` (на iOS 17 `liveUpdates()` без разрешения молчит);
+  остальные ошибки — `timeout`, `unavailable`.
 Это показательный код акцента №2: комментарии в нём объясняют, почему делегат на главном акторе, почему методы
 `nonisolated` и почему `Continuation` безопасно пересекает границу.
 **Почему не:** всё через делегат (`requestLocation` + `CheckedContinuation`) — на iOS 17 для координат есть родной
