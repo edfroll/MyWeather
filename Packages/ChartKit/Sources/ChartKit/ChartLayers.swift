@@ -121,6 +121,7 @@ nonisolated struct LayerBuilder<Key: Hashable & Sendable> {
             var anomalies: [ChartBand] = []
             for (segmentOrdinal, segment) in band.segments.enumerated() {
                 let drawn = decimation.bands(segment.elements.slice(covering: window, by: \.date))
+                    .filter { $0.min.isFinite && $0.avg.isFinite && $0.max.isFinite }
                 guard !drawn.isEmpty else { continue }
                 runs.append(PlotRun(
                     id: "\(seriesOrdinal)/\(segmentOrdinal)",

@@ -176,13 +176,13 @@ public enum ChartContent<Key: Hashable & Sendable>: Sendable {
 |---|---|---|---|---|
 | `ChartDataIndex<Key>` | Core | масштабы сторон, отсортированные точки, якоря полос, префиксные суммы и счётчики значений; **одно** представление данных | при смене данных | неизменяемое значение, `Sendable` |
 | `Viewport` | Core | `fullDomain`, `visible`, `minSpan`, `maxSpan`; pan, zoom, clamp — чистые функции | при жесте | значение |
-| `ChartViewportModel` | UI | хранит `Viewport`; наблюдаемо только `visible`; поля жеста `@ObservationIgnored` | при жесте | `@Observable`, `@MainActor` |
+| `ChartViewportModel` | UI | хранит `Viewport` в единственном наблюдаемом поле `viewport`; поля жеста — MW-38 | при жесте | `@Observable`, `@MainActor` |
 | `CrosshairModel<Key>` | UI | текущее показание под пальцем | каждый кадр жеста | отдельный маленький `@Observable` |
 
 `ChartDataIndex` строится детерминированной функцией от `ChartContent` и календаря, один раз, вне вью
 (в ViewModel, A-43), а не в `.onAppear`/`.onChange`. **Вьюпортом владеет ViewModel страницы** и передаёт его в вью:
-так сброс по событиям (UX §9 п. 20, 23) делается снаружи вызовом `reset()`, а приход данных окно не трогает.
-`CrosshairModel` создаётся вью графика (`@State`) и наружу отдаёт показание через замыкание (A-15).
+так сброс по событиям (UX §9 п. 20, 23) делается снаружи присваиванием `viewport.showing(_:)`, а приход данных окно не
+трогает. `CrosshairModel` создаётся вью графика (`@State`) и наружу отдаёт показание через замыкание (A-15).
 **Уточнено MW-35** (`docs/tasks/MW-35.md` E-2, E-6, E-8): индекс строится как
 `ChartDataIndex(content:calendar:leading:trailing:)` — опции сторон входят, потому что индекс держит масштабы
 (`scales`). `gaps` во вход не входят: `hasData(at:outside:)` принимает их параметром, иначе смена `failed → loading`
@@ -192,10 +192,8 @@ public enum ChartContent<Key: Hashable & Sendable>: Sendable {
 `panned(by:)` упирается в край без смены длины, `zoomed(by:around:)` держит якорь на той же доле окна,
 `showing(_:)` — сброс с зажимом вокруг центра, `renderWindow` — `visible` ± 50 %.
 **Уточнено MW-37** (`docs/tasks/MW-37.md` D-2, D-3): `ChartViewportModel` — `@Observable`-класс с одним наблюдаемым
-полем `viewport: Viewport`; сброс — присваиванием (`viewport.showing(_:)`), инварианты держит `Viewport`. Это меняет
-строку таблицы выше («наблюдаемо только `visible`») и «вызовом `reset()`»: наблюдаемо всё `viewport` (меняется только
-жестом или сбросом), `reset()` нет. `ChartDataIndex` хранит `content`, вью принимает только индекс — данные и масштабы
-не расходятся. Жесты и `CrosshairModel` — MW-38.
+полем `viewport: Viewport`, инварианты держит `Viewport`; `reset()` нет. `ChartDataIndex` хранит `content`, вью
+принимает только индекс — данные и масштабы не расходятся. Жесты и `CrosshairModel` — MW-38.
 **Почему не:** один `@Observable`-класс — переход «пометить класс и забыть» перерисовывает весь `Chart` на каждый кадр
 жеста (research §4.1); вьюпорт во `@State` вью — внешний сброс потребовал бы токена-триггера; два представления
 данных как в исходнике — дефект research §4.7 п. 2.
