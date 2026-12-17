@@ -62,15 +62,28 @@ extension ChartView {
 
     // MARK: Bands
 
+    /// Fills of all series first, then the lines of all series, then anomaly markers: where two bands overlap, the
+    /// lines keep them readable, not the fill (UX §7.2).
     @ChartContentBuilder
     func bandMarks(_ layers: [BandLayer<Key>]) -> some Charts.ChartContent {
         ForEach(layers) { layer in
             ForEach(layer.runs) { run in
                 if run.elements.count == 1, let band = run.elements.first {
-                    singleBand(band, color: layer.color)
+                    singleBandRange(band, color: layer.color)
                 } else {
                     ForEach(run.elements.indices, id: \.self) { position in
-                        bandStep(run.elements[position], run: run.id, color: layer.color)
+                        bandFill(run.elements[position], run: run.id, color: layer.color)
+                    }
+                }
+            }
+        }
+        ForEach(layers) { layer in
+            ForEach(layer.runs) { run in
+                if run.elements.count == 1, let band = run.elements.first {
+                    singleBandMean(band, color: layer.color)
+                } else {
+                    ForEach(run.elements.indices, id: \.self) { position in
+                        bandLines(run.elements[position], run: run.id, color: layer.color)
                     }
                 }
             }
@@ -82,24 +95,8 @@ extension ChartView {
         }
     }
 
-    /// A segment of one band: the range as a wide rule, the mean as a point.
-    @ChartContentBuilder
-    private func singleBand(_ band: ChartBand, color: Color) -> some Charts.ChartContent {
-        RuleMark(
-            x: .value("date", band.date),
-            yStart: .value("value", band.min),
-            yEnd: .value("value", band.max)
-        )
-        .foregroundStyle(color.opacity(0.2))
-        .lineStyle(StrokeStyle(lineWidth: 4))
-        PointMark(x: .value("date", band.date), y: .value("value", band.avg))
-            .foregroundStyle(color)
-            .symbolSize(20)
-    }
-
-    /// One band of a run (UX §7.2): fill ~20 %, solid 2 pt mean, dashed 1 pt minimum and maximum.
-    @ChartContentBuilder
-    private func bandStep(_ band: ChartBand, run: String, color: Color) -> some Charts.ChartContent {
+    /// The fill of one band of a run (UX §7.2): the series colour at ~20 %.
+    private func bandFill(_ band: ChartBand, run: String, color: Color) -> some Charts.ChartContent {
         AreaMark(
             x: .value("date", band.date),
             yStart: .value("value", band.min),
@@ -107,6 +104,11 @@ extension ChartView {
             series: .value("run", run)
         )
         .foregroundStyle(color.opacity(0.2))
+    }
+
+    /// The lines of one band of a run (UX §7.2): solid 2 pt mean, dashed 1 pt minimum and maximum.
+    @ChartContentBuilder
+    private func bandLines(_ band: ChartBand, run: String, color: Color) -> some Charts.ChartContent {
         LineMark(x: .value("date", band.date), y: .value("value", band.avg), series: .value("run", run + "/avg"))
             .foregroundStyle(color)
             .lineStyle(StrokeStyle(lineWidth: 2))
@@ -116,6 +118,24 @@ extension ChartView {
         LineMark(x: .value("date", band.date), y: .value("value", band.max), series: .value("run", run + "/max"))
             .foregroundStyle(color)
             .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+    }
+
+    /// The range of a segment of one band: a wide rule, drawn with the fills.
+    private func singleBandRange(_ band: ChartBand, color: Color) -> some Charts.ChartContent {
+        RuleMark(
+            x: .value("date", band.date),
+            yStart: .value("value", band.min),
+            yEnd: .value("value", band.max)
+        )
+        .foregroundStyle(color.opacity(0.2))
+        .lineStyle(StrokeStyle(lineWidth: 4))
+    }
+
+    /// The mean of a segment of one band: a point, drawn with the lines.
+    private func singleBandMean(_ band: ChartBand, color: Color) -> some Charts.ChartContent {
+        PointMark(x: .value("date", band.date), y: .value("value", band.avg))
+            .foregroundStyle(color)
+            .symbolSize(20)
     }
 
     // MARK: Anomalies
