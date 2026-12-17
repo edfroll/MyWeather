@@ -582,7 +582,7 @@ Epic, Task, Bug, Chore. Chore — техдолг и рефакторинг; Bug 
 | `mw-global-critic` | разбор спеки фундамента, один раз | `workflows/own/foundation/global-critic.md` (обобщён из этого скилла) | ✅ |
 | `swiftui-pro` | справочник SwiftUI (база iOS 27 — сверять с iOS 17) | `core/skills/swiftui-pro` | ✅ копия 29.10.2026 |
 | `mw-researcher` | факты перед архитектором | `core/roles/researcher.md` | ✅ копия 16.12.2026 (MW-75) |
-| `mw-architect` | спека тикета standard/large | `core/roles/architect.md` + overlay | ✅ копия 16.12.2026 (MW-75) |
+| `mw-architect` | спека тикета standard/large | `core/roles/architect.md` + overlay | ✅ копия 17.12.2026 (MW-77, claude-sync#11) |
 | `mw-critic` | критика спеки тикета | `core/roles/critic.md` | ✅ копия 16.12.2026 (MW-75) |
 | `mw-review` | ревью круга 1 и круга 2 | `core/roles/reviewer.md` | ✅ копия 16.12.2026 (MW-75) |
 | `mw-executor` | исполнение тикета на Mac | `core/roles/executor.md` | ✅ копия 16.12.2026 (MW-75) |
