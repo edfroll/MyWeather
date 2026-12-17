@@ -16,6 +16,8 @@ public struct ChartDataIndex<Key: Hashable & Sendable>: Sendable {
         case bands([Key: BandTrack])
     }
 
+    /// The content the index was built from: the chart view draws it, so data and scales cannot diverge (A-9).
+    public let content: ChartContent<Key>
     /// Scales of both Y sides (A-6, D-9 of MW-34).
     public let scales: AxisScales
     private let tracks: Tracks
@@ -23,6 +25,7 @@ public struct ChartDataIndex<Key: Hashable & Sendable>: Sendable {
     /// `calendar` is the chart's calendar (A-8): a band covers the calendar day of its date.
     /// A key that repeats in `content` is indexed by its first series; later ones are skipped (E-5).
     public init(content: ChartContent<Key>, calendar: Calendar, leading: AxisOptions, trailing: AxisOptions) {
+        self.content = content
         scales = AxisScales(content: content, leading: leading, trailing: trailing)
         switch content {
         case .lines(let series, _):
