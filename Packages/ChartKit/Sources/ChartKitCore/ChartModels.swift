@@ -51,11 +51,14 @@ public struct LineSeries<Key: Hashable & Sendable>: Sendable, Equatable {
     public let key: Key
     public let side: AxisSide
     public let segments: [ChartSegment<ChartPoint>]
+    /// Anomaly threshold in display units: points at or above it get markers (A-17). `nil` — no markers.
+    public let threshold: Double?
 
-    public init(key: Key, side: AxisSide, segments: [ChartSegment<ChartPoint>]) {
+    public init(key: Key, side: AxisSide, segments: [ChartSegment<ChartPoint>], threshold: Double? = nil) {
         self.key = key
         self.side = side
         self.segments = segments
+        self.threshold = threshold
     }
 }
 
@@ -63,11 +66,14 @@ public struct BandSeries<Key: Hashable & Sendable>: Sendable, Equatable {
     public let key: Key
     public let side: AxisSide
     public let segments: [ChartSegment<ChartBand>]
+    /// Anomaly threshold in display units: a band whose maximum is at or above it gets a marker (A-17).
+    public let threshold: Double?
 
-    public init(key: Key, side: AxisSide, segments: [ChartSegment<ChartBand>]) {
+    public init(key: Key, side: AxisSide, segments: [ChartSegment<ChartBand>], threshold: Double? = nil) {
         self.key = key
         self.side = side
         self.segments = segments
+        self.threshold = threshold
     }
 }
 
