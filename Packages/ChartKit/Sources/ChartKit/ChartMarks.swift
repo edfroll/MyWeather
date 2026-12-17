@@ -31,7 +31,7 @@ extension ChartView {
                 anomalyMark(date: layer.anomalies[position].date, value: layer.anomalies[position].value)
             }
         }
-        ForEach(decorations.topMarks.filter { window.contains($0.date) }, id: \.self) { mark in
+        ForEach(decorations.topMarks.filter { viewport.visible.contains($0.date) }, id: \.self) { mark in
             PointMark(x: .value("date", mark.date), y: .value("value", 1.0))
                 .symbolSize(0)
                 .annotation(position: .bottom, spacing: 2) {
