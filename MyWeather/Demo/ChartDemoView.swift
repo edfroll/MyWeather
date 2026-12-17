@@ -149,7 +149,8 @@ final class ChartDemoModel {
                 formatter.calendar = calendar
                 formatter.timeZone = calendar.timeZone
                 switch granularity {
-                case .oneHour, .twoHours, .threeHours, .sixHours, .twelveHours: formatter.dateFormat = "HH:mm"
+                case .oneHour, .twoHours, .threeHours, .sixHours, .twelveHours:
+                    formatter.setLocalizedDateFormatFromTemplate("j")
                 case .day, .twoDays, .week: formatter.setLocalizedDateFormatFromTemplate("EEE d")
                 case .month, .quarter, .year: formatter.setLocalizedDateFormatFromTemplate("LLL yy")
                 }
