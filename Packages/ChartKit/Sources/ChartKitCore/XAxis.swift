@@ -144,3 +144,15 @@ public struct XAxisConfiguration: Sendable {
         return result
     }
 }
+
+extension XAxisGranularity {
+    /// The number of the step that contains `date` on a grid fixed in the calendar's local time (MW-37 reject-fix
+    /// RF-9.1): consecutive ticks of one granularity get consecutive numbers, and a pan does not renumber them.
+    /// Months and years are approximate, so the number is rounded to the nearest step. 0 for a date out of range.
+    public func ordinal(of date: Date, in calendar: Calendar) -> Int {
+        let local = date.timeIntervalSinceReferenceDate + Double(calendar.timeZone.secondsFromGMT(for: date))
+        let step = (local / approximateDuration).rounded()
+        guard step.isFinite, abs(step) < 1e15 else { return 0 }
+        return Int(step)
+    }
+}
