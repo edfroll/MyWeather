@@ -31,13 +31,6 @@ extension ChartView {
                 anomalyMark(date: layer.anomalies[position].date, value: layer.anomalies[position].value)
             }
         }
-        ForEach(decorations.topMarks.filter { viewport.visible.contains($0.date) }, id: \.self) { mark in
-            PointMark(x: .value("date", mark.date), y: .value("value", 1.0))
-                .symbolSize(0)
-                .annotation(position: .bottom, spacing: 2) {
-                    topMarkContent(mark)
-                }
-        }
     }
 
     /// One run of a line; a run of one point is a point mark (A-14).

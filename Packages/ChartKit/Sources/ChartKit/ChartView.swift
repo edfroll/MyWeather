@@ -14,7 +14,7 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
     private let style: (Key) -> SeriesStyle
     private let onGapTap: (DataGap) -> Void
     private let gapContent: (DataGap) -> GapContent
-    let topMarkContent: (TopMark) -> MarkContent
+    private let topMarkContent: (TopMark) -> MarkContent
 
     @Environment(\.displayScale) private var displayScale
     @State private var plotFrame: CGRect = .zero
@@ -53,12 +53,12 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
         ZStack {
             switch index.content {
             case .lines(let series, let decorations):
-                plot(viewport, centersDayTicks: false) {
+                plot(viewport, centersDayTicks: false, topMarks: decorations.topMarks) {
                     lineMarks(builder.lines(series, style: style), decorations: decorations, viewport: viewport)
                 }
                 .transition(.opacity)
             case .bands(let series):
-                plot(viewport, centersDayTicks: true) {
+                plot(viewport, centersDayTicks: true, topMarks: []) {
                     bandMarks(builder.bands(series, style: style))
                 }
                 .transition(.opacity)
@@ -72,6 +72,7 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
     private func plot<Marks: Charts.ChartContent>(
         _ viewport: Viewport,
         centersDayTicks: Bool,
+        topMarks: [TopMark],
         @ChartContentBuilder marks: () -> Marks
     ) -> some View {
         let visible = viewport.visible
@@ -101,7 +102,7 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
                 }
                 .chartPlotStyle { $0.clipped() }
                 .chartOverlay { proxy in
-                    gapOverlay(proxy, visible: visible)
+                    gapOverlay(proxy, visible: visible, topMarks: topMarks)
                 }
             xAxisLabels(xTicks, visible: visible)
         }
@@ -163,9 +164,11 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
         return configuration.yAxisLabel(ticks.values[index], side)
     }
 
-    // MARK: Gaps and plot width (D-8, D-10)
+    // MARK: Overlay: gaps, top marks, plot width (D-8, D-10, RF-11)
 
-    private func gapOverlay(_ proxy: ChartProxy, visible: DateInterval) -> some View {
+    private func gapOverlay(
+        _ proxy: ChartProxy, visible: DateInterval, topMarks: [TopMark]
+    ) -> some View {
         GeometryReader { geometry in
             if let anchor = proxy.plotFrame {
                 let frame = geometry[anchor]
@@ -174,6 +177,16 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
                         .onChange(of: frame, initial: true) { _, measured in
                             plotFrame = measured
                         }
+                    ForEach(topMarks.filter { visible.contains($0.date) }, id: \.self) { mark in
+                        if let centerX = proxy.position(forX: mark.date) {
+                            topMarkContent(mark)
+                                .fixedSize()
+                                .padding(.top, 2)
+                                .frame(height: frame.height, alignment: .top)
+                                .position(x: frame.minX + centerX, y: frame.midY)
+                                .allowsHitTesting(false)
+                        }
+                    }
                     ForEach(gaps, id: \.interval) { gap in
                         if let span = xSpan(of: gap.interval, in: visible, proxy: proxy) {
                             gapContent(gap)
