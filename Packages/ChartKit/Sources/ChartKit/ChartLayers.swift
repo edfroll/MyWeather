@@ -39,10 +39,12 @@ nonisolated struct YTicks {
     }
 }
 
-/// An X tick: where it stands and what it says. Kept as a pair, because a centred tick may be dropped (D-9).
+/// An X tick: where it stands, what it says and the number of its step on the calendar grid (RF-9.1). Kept
+/// together, because a centred tick may be dropped (D-9) and a label may be thinned out (RF-9.1).
 nonisolated struct XTick {
     let position: Date
     let label: String
+    let ordinal: Int
 }
 
 /// What the animations key on (A-19, D-11): the case and the series keys, not the window or the values.
