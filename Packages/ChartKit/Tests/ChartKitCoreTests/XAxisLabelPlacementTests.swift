@@ -53,4 +53,12 @@ struct XAxisLabelPlacementTests {
         let first = XAxisGranularity.day.ordinal(of: start, in: moscow)
         #expect(XAxisGranularity.day.ordinal(of: next, in: moscow) == first + 1)
     }
+
+    @Test func edgeClampHidesOnlyTheEdgeLabel() {
+        let centers: [Double] = [10, 50, 90, 130, 170, 210, 250, 290]
+        #expect(
+            place(centers, width: 34, ordinals: Array(0...7))
+                == [nil, 33, 73, 113, 153, 193, 233, nil]
+        )
+    }
 }
