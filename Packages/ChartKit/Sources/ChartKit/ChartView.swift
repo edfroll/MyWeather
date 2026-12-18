@@ -115,7 +115,7 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
         }
         return ZStack(alignment: .topLeading) {
             Text(verbatim: " ").hidden()
-            XAxisLabelRow(centers: centers) {
+            XAxisLabelRow(centers: centers, ordinals: ticks.map(\.ordinal)) {
                 ForEach(ticks.indices, id: \.self) { position in
                     Text(verbatim: ticks[position].label)
                 }
@@ -135,7 +135,13 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
         let xAxis = configuration.xAxis
         guard let ticks = xAxis.ticks(in: visible, plotWidth: Double(plotFrame.width)) else { return [] }
         guard centersDayTicks, ticks.granularity == .day || ticks.granularity == .twoDays else {
-            return ticks.dates.map { XTick(position: $0, label: xAxis.label($0, ticks.granularity)) }
+            return ticks.dates.map {
+                XTick(
+                    position: $0,
+                    label: xAxis.label($0, ticks.granularity),
+                    ordinal: ticks.granularity.ordinal(of: $0, in: xAxis.calendar)
+                )
+            }
         }
         let start = xAxis.calendar.date(byAdding: .day, value: -1, to: visible.start) ?? visible.start
         let widened = DateInterval(start: start, end: visible.end)
@@ -144,7 +150,11 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
         return wide.dates.compactMap { date in
             let middle = xAxis.calendar.middleOfDay(containing: date)
             guard visible.contains(middle) else { return nil }
-            return XTick(position: middle, label: xAxis.label(date, wide.granularity))
+            return XTick(
+                position: middle,
+                label: xAxis.label(date, wide.granularity),
+                ordinal: wide.granularity.ordinal(of: date, in: xAxis.calendar)
+            )
         }
     }
 
@@ -192,13 +202,13 @@ public struct ChartView<Key: Hashable & Sendable, GapContent: View, MarkContent:
     }
 }
 
-/// X labels under the plot, each centred on its tick and kept inside the row (MW-37 reject-fix RF-2.4): Swift
-/// Charts put a date label's leading edge on the tick on the device, whatever the anchor. A label that would come
-/// closer than `minimumGap` to the previous shown one is hidden, as Swift Charts hides colliding labels.
+/// X labels under the plot (MW-37 reject-fix RF-2.4, RF-9.1): each centred on its tick, kept inside the row and
+/// thinned evenly by `XAxisLabelPlacement`. Swift Charts put a date label's leading edge on the tick on the device.
 struct XAxisLabelRow: Layout {
     /// The x of each subview's centre in the row's coordinates, in the order of the subviews, left to right.
     let centers: [CGFloat]
-    let minimumGap: CGFloat = 4
+    /// The step number of each subview's tick on the calendar grid (RF-9.1).
+    let ordinals: [Int]
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
@@ -206,18 +216,24 @@ struct XAxisLabelRow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var shownEnd = -CGFloat.infinity
-        for (subview, center) in zip(subviews, centers) {
-            let size = subview.sizeThatFits(.unspecified)
-            let leading = min(max(bounds.minX + center - size.width / 2, bounds.minX), bounds.maxX - size.width)
-            guard leading >= shownEnd + minimumGap else {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let edges = XAxisLabelPlacement.leadingEdges(
+            centers: centers.map(Double.init),
+            widths: sizes.map { Double($0.width) },
+            ordinals: ordinals,
+            rowWidth: Double(bounds.width),
+            minimumGap: 4
+        )
+        for (index, subview) in subviews.enumerated() {
+            guard index < edges.count, let leading = edges[index] else {
                 subview.place(at: CGPoint(x: bounds.maxX, y: bounds.minY), anchor: .topLeading, proposal: .zero)
                 continue
             }
             subview.place(
-                at: CGPoint(x: leading, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(size)
+                at: CGPoint(x: bounds.minX + CGFloat(leading), y: bounds.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(sizes[index])
             )
-            shownEnd = leading + size.width
         }
     }
 }
